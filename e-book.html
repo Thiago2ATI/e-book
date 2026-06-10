@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Obra Vision AI — Como Construímos Nossa Startup</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & ROOT ── */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --or:#E8601C; --dk:#1A1208; --sand:#F5EFE0; --warm:#C9A96E;
+  --sl:#2C3340; --wh:#FFFFFF; --bg:#FDFAF6; --gr:#64748B;
+  --lt:#FDF0E8; --green:#1A7A4A; --red:#C0392B;
+}
+body{font-family:'DM Sans',sans-serif;background:#fff;color:var(--dk);font-size:16px;line-height:1.6}
+
+/* ── PAGE SYSTEM ── */
+.page{width:794px;min-height:1123px;margin:0 auto 48px;position:relative;overflow:hidden;background:#fff;box-shadow:0 8px 48px rgba(0,0,0,.13);display:flex;flex-direction:column}
+.inner{padding:64px 68px 52px;flex:1;display:flex;flex-direction:column}
+
+/* ── TYPOGRAPHY ── */
+.eyebrow{font-size:9.5px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--warm);margin-bottom:10px}
+.eyebrow-wh{color:rgba(255,255,255,.6)}
+h1{font-family:'Playfair Display',serif;font-size:54px;font-weight:900;line-height:1.05;color:var(--dk)}
+h1 span{color:var(--or)}
+h2{font-family:'Playfair Display',serif;font-size:36px;font-weight:700;line-height:1.15;color:var(--dk);margin-bottom:18px}
+h3{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--dk);margin-bottom:10px}
+p{font-size:14.5px;color:#3a3020;margin-bottom:14px;line-height:1.72}
+.lead{font-size:17px;font-weight:300;color:#666;line-height:1.75;margin-bottom:24px}
+strong{color:var(--dk);font-weight:700}
+
+/* ── PAGE HEADER / FOOTER ── */
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:44px;padding-bottom:16px;border-bottom:1px solid rgba(0,0,0,.07)}
+.logo{font-family:'Playfair Display',serif;font-size:14px;font-weight:700;color:var(--or)}
+.logo span{font-weight:300;color:var(--dk)}
+.pnum{font-size:11px;color:#bbb;font-weight:600;letter-spacing:1.5px}
+.pf{margin-top:auto;padding-top:20px;border-top:1px solid rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center}
+.pf-txt{font-size:10.5px;color:#ccc;font-weight:500}
+.pf-txt strong{color:var(--or)}
+
+/* ── COVER ── */
+.cover{background:var(--dk);min-height:1123px;flex-direction:column;justify-content:space-between}
+.cover-body{padding:70px 68px 0;flex:1;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2}
+.cover-circle1{position:absolute;right:-120px;top:-120px;width:550px;height:550px;border:1px solid rgba(232,96,28,.1);border-radius:50%;pointer-events:none}
+.cover-circle2{position:absolute;right:-80px;top:-80px;width:400px;height:400px;border:1px solid rgba(232,96,28,.18);border-radius:50%;pointer-events:none}
+.cover-steps{display:flex;gap:10px;margin-top:40px;flex-wrap:wrap}
+.cover-step{background:rgba(232,96,28,.15);border:1px solid rgba(232,96,28,.3);color:var(--warm);padding:5px 14px;border-radius:100px;font-size:11px;font-weight:600;letter-spacing:.5px}
+.cover-bottom{background:var(--or);padding:26px 68px;display:flex;align-items:center;justify-content:space-between}
+.cover-logo-big{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:#fff}
+.cover-logo-big span{font-weight:300;opacity:.8}
+.cover-tag{font-size:12px;color:rgba(255,255,255,.7);font-weight:500}
+
+/* ── TOC ── */
+.toc-pg{background:var(--sand)}
+.toc-head{background:var(--dk);padding:48px 68px 36px}
+.toc-body{padding:40px 68px 56px}
+.toc-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px dashed rgba(0,0,0,.1);text-decoration:none;transition:background .15s}
+.toc-row:last-child{border-bottom:none}
+.toc-row:hover .toc-name{color:var(--or);text-decoration:underline}
+.toc-left{display:flex;align-items:center;gap:16px}
+.toc-n{font-family:'Playfair Display',serif;font-size:24px;font-weight:900;color:var(--or);width:36px;flex-shrink:0}
+.toc-name{font-size:15px;font-weight:600;color:var(--dk)}
+.toc-sub{font-size:11.5px;color:#999;margin-top:2px}
+.toc-pg-n{font-size:12px;color:var(--warm);font-weight:700;flex-shrink:0}
+
+/* ── STEP BADGE ── */
+.step-badge{display:inline-flex;align-items:center;gap:10px;background:var(--or);color:#fff;padding:6px 18px;border-radius:100px;font-size:11px;font-weight:700;letter-spacing:1px;margin-bottom:16px}
+.step-badge .num{background:rgba(255,255,255,.25);border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900}
+
+/* ── BIG VISUAL ICONS ── */
+.vis-row{display:flex;gap:0;margin:24px 0}
+.vis-item{flex:1;display:flex;flex-direction:column;align-items:center;padding:22px 12px;position:relative}
+.vis-item+.vis-item::before{content:'→';position:absolute;left:-8px;top:50%;transform:translateY(-50%);font-size:20px;color:var(--or);font-weight:700}
+.vis-emoji{font-size:40px;margin-bottom:10px;display:block}
+.vis-label{font-size:11.5px;font-weight:700;text-align:center;color:var(--dk);letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px}
+.vis-desc{font-size:11px;color:var(--gr);text-align:center;line-height:1.4}
+
+/* ── PROBLEM VISUAL ── */
+.prob-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.prob-card{border-radius:12px;padding:20px;border:1px solid rgba(0,0,0,.07);background:#fff;position:relative;overflow:hidden}
+.prob-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--or)}
+.prob-emoji{font-size:28px;margin-bottom:8px;display:block}
+.prob-title{font-size:13px;font-weight:700;color:var(--dk);margin-bottom:4px}
+.prob-txt{font-size:12px;color:var(--gr);line-height:1.5;margin:0}
+
+/* ── VS COMPARISON ── */
+.vs-wrap{display:grid;grid-template-columns:1fr 48px 1fr;gap:0;margin:24px 0;align-items:stretch}
+.vs-col{border-radius:12px;padding:22px 20px}
+.vs-before{background:#FFF3F3;border:1.5px solid #FCA894}
+.vs-after{background:#EDF9F2;border:1.5px solid #6FCF97}
+.vs-mid{display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:22px;font-weight:900;color:var(--or)}
+.vs-label{font-size:9.5px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:10px}
+.vs-before .vs-label{color:var(--red)}
+.vs-after .vs-label{color:var(--green)}
+.vs-list{list-style:none}
+.vs-list li{font-size:12.5px;padding:5px 0;border-bottom:1px solid rgba(0,0,0,.06);color:var(--dk);display:flex;gap:8px;align-items:flex-start}
+.vs-list li:last-child{border-bottom:none}
+.vs-list li::before{flex-shrink:0;margin-top:1px}
+.vs-before .vs-list li::before{content:'✗';color:var(--red);font-weight:700}
+.vs-after .vs-list li::before{content:'✓';color:var(--green);font-weight:700}
+
+/* ── PERSONA ── */
+.persona-box{display:grid;grid-template-columns:160px 1fr;gap:24px;background:var(--sand);border-radius:16px;padding:28px;margin:20px 0;align-items:start}
+.persona-avatar{width:130px;height:130px;background:var(--or);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:56px;font-weight:900;color:#fff}
+.persona-name{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--dk);margin-bottom:2px}
+.persona-tag{font-size:10.5px;color:var(--or);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px}
+.persona-kv{font-size:13px;color:#555;margin-bottom:7px;line-height:1.5}
+.persona-kv strong{color:var(--dk)}
+
+/* ── PAIN / GAIN ── */
+.pain-gain{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.pain{background:#FFF0EC;border:1px solid #FCA894;border-radius:10px;padding:18px}
+.gain{background:#EDFBF5;border:1px solid #6FCF97;border-radius:10px;padding:18px}
+.pg-label{font-size:9.5px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:10px}
+.pain .pg-label{color:var(--red)}
+.gain .pg-label{color:var(--green)}
+.pg-list{list-style:none}
+.pg-list li{font-size:12.5px;padding:4px 0 4px 16px;position:relative;color:var(--dk);line-height:1.4}
+.pain .pg-list li::before{content:'—';position:absolute;left:0;color:var(--red);font-weight:700}
+.gain .pg-list li::before{content:'✓';position:absolute;left:0;color:var(--green);font-weight:700}
+
+/* ── SOLUTION FEATURES ── */
+.feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.feat-card{border:1.5px solid rgba(0,0,0,.07);border-radius:14px;padding:22px;position:relative;overflow:hidden;background:#fff}
+.feat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--or)}
+.feat-emoji{font-size:36px;display:block;margin-bottom:12px}
+.feat-title{font-size:14px;font-weight:700;color:var(--dk);margin-bottom:7px}
+.feat-desc{font-size:12.5px;color:var(--gr);line-height:1.6;margin:0}
+
+/* ── PROCESS STEPS ── */
+.process{display:flex;flex-direction:column;gap:0;margin:20px 0;position:relative}
+.process::before{content:'';position:absolute;left:22px;top:30px;bottom:30px;width:2px;background:linear-gradient(to bottom,var(--or),rgba(232,96,28,.1))}
+.proc-step{display:flex;gap:20px;align-items:flex-start;padding:14px 0}
+.proc-num{width:44px;height:44px;background:var(--or);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:18px;font-weight:900;color:#fff;flex-shrink:0;position:relative;z-index:1}
+.proc-content{flex:1;padding-top:8px}
+.proc-title{font-size:14px;font-weight:700;color:var(--dk);margin-bottom:3px}
+.proc-desc{font-size:12.5px;color:var(--gr);line-height:1.5;margin:0}
+
+/* ── STAT PILLS ── */
+.stat-row{display:flex;gap:14px;margin:20px 0}
+.stat{flex:1;background:var(--dk);border-radius:12px;padding:20px 16px;text-align:center}
+.stat-n{font-family:'Playfair Display',serif;font-size:38px;font-weight:900;color:var(--or);display:block;line-height:1}
+.stat-l{font-size:11.5px;color:rgba(255,255,255,.55);margin-top:5px;display:block;font-weight:500}
+
+/* ── SWOT ── */
+.swot{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.sw-cell{border-radius:12px;padding:22px}
+.sw-s{background:var(--dk)} .sw-w{background:var(--sand)} .sw-o{background:var(--or)} .sw-t{background:var(--sl)}
+.sw-badge{font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:5px}
+.sw-s .sw-badge,.sw-t .sw-badge{color:var(--warm)} .sw-w .sw-badge{color:var(--or)} .sw-o .sw-badge{color:rgba(255,255,255,.7)}
+.sw-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;margin-bottom:12px}
+.sw-s .sw-title,.sw-t .sw-title,.sw-o .sw-title{color:#fff} .sw-w .sw-title{color:var(--dk)}
+.sw-list{list-style:none}
+.sw-list li{font-size:12px;padding:3px 0 3px 14px;position:relative;line-height:1.4}
+.sw-list li::before{content:'–';position:absolute;left:0;opacity:.5}
+.sw-s .sw-list li,.sw-t .sw-list li{color:rgba(255,255,255,.7)} .sw-w .sw-list li{color:#666} .sw-o .sw-list li{color:rgba(255,255,255,.88)}
+
+/* ── BUSINESS MODEL ── */
+.bm-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}
+.bm-card{background:var(--sand);border-radius:12px;padding:22px 16px;text-align:center}
+.bm-emoji{font-size:32px;display:block;margin-bottom:10px}
+.bm-title{font-size:13px;font-weight:700;color:var(--dk);margin-bottom:6px}
+.bm-desc{font-size:11.5px;color:var(--gr);line-height:1.5;margin:0}
+
+/* ── PESTEL ── */
+.pestel{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.pe-card{background:var(--sand);border-radius:10px;padding:16px}
+.pe-letter{font-family:'Playfair Display',serif;font-size:30px;font-weight:900;color:var(--or);line-height:1}
+.pe-name{font-size:9px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:#aaa;margin-bottom:8px}
+.pe-list{list-style:none}
+.pe-list li{font-size:11.5px;color:#555;margin-bottom:4px;padding-left:10px;position:relative;line-height:1.4}
+.pe-list li::before{content:'·';position:absolute;left:0;color:var(--or);font-size:16px;line-height:.9;top:2px}
+
+/* ── PORTER ── */
+.porter{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:20px 0}
+.po-card{border-radius:10px;padding:16px 10px;text-align:center}
+.po-low{background:#E8F5E9;border:1px solid #A5D6A7}
+.po-mid{background:#FFF3E0;border:1px solid #FFCC80}
+.po-hi{background:#FFEBEE;border:1px solid #EF9A9A}
+.po-level{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:3px 8px;border-radius:100px;display:inline-block;margin-bottom:8px}
+.po-low .po-level{background:#C8E6C9;color:#2E7D32}
+.po-mid .po-level{background:#FFE0B2;color:#E65100}
+.po-hi .po-level{background:#FFCDD2;color:#C62828}
+.po-title{font-size:11px;font-weight:700;color:var(--dk);line-height:1.35}
+
+/* ── ROADMAP ── */
+.roadmap{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0;position:relative}
+.roadmap::before{content:'';position:absolute;top:24px;left:60px;right:60px;height:2px;background:linear-gradient(to right,var(--or),rgba(232,96,28,.2));z-index:0}
+.rm-step{text-align:center;position:relative;z-index:1}
+.rm-circle{width:48px;height:48px;background:var(--or);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:20px;font-weight:900;color:#fff;margin:0 auto 12px}
+.rm-title{font-size:12.5px;font-weight:700;color:var(--dk);margin-bottom:4px}
+.rm-sub{font-size:11px;color:var(--gr)}
+
+/* ── TEAM ── */
+.team{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:20px 0}
+.tm-card{text-align:center}
+.tm-av{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:22px;font-weight:900;color:#fff;margin:0 auto 8px}
+.tm-name{font-size:11px;font-weight:700;color:var(--dk);line-height:1.3;margin-bottom:2px}
+.tm-ra{font-size:10px;color:#aaa}
+
+/* ── CTA PAGE ── */
+.cta-pg{background:var(--or);min-height:1123px;justify-content:center;padding:80px 72px}
+.cta-eyebrow{font-size:9.5px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:18px}
+.cta-title{font-family:'Playfair Display',serif;font-size:56px;font-weight:900;color:#fff;line-height:1.05;margin-bottom:22px}
+.cta-body{font-size:16px;color:rgba(255,255,255,.8);max-width:520px;margin-bottom:42px;line-height:1.7}
+.cta-btn{display:inline-block;background:#fff;color:var(--or);font-weight:700;font-size:13.5px;padding:14px 34px;border-radius:100px;text-decoration:none;letter-spacing:.5px}
+.cta-meta{font-size:12px;color:rgba(255,255,255,.55);margin-top:28px}
+.cta-circ1{position:absolute;right:-80px;bottom:-80px;width:320px;height:320px;border:1px solid rgba(255,255,255,.12);border-radius:50%;pointer-events:none}
+.cta-circ2{position:absolute;right:-120px;bottom:-120px;width:480px;height:480px;border:1px solid rgba(255,255,255,.06);border-radius:50%;pointer-events:none}
+
+/* ── HIGHLIGHT ── */
+.hl{background:var(--lt);border-left:4px solid var(--or);padding:16px 20px;border-radius:0 8px 8px 0;margin:18px 0}
+.hl p{margin:0;font-size:13.5px;font-style:italic;color:var(--dk)}
+
+/* ── DIVIDER ── */
+.div{display:flex;align-items:center;gap:14px;margin:24px 0}
+.div-line{flex:1;height:1px;background:rgba(0,0,0,.07)}
+.div-dot{width:28px;height:28px;background:var(--or);border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
+
+/* ── SCROLL BEHAVIOR ── */
+html{scroll-behavior:smooth}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════
+     CAPA
+════════════════════════════════════════════ -->
+<div class="page cover" id="capa">
+  <div class="cover-circle1"></div>
+  <div class="cover-circle2"></div>
+
+  <div class="cover-body">
+    <div class="eyebrow eyebrow-wh">COMO CONSTRUÍMOS NOSSA STARTUP · 2025</div>
+
+    <h1 style="color:#fff;font-size:70px;margin-bottom:12px">
+      Obra<br><span>Vision</span><br>AI
+    </h1>
+
+    <p style="font-size:18px;color:rgba(255,255,255,.55);max-width:460px;line-height:1.65;font-weight:300;margin-bottom:36px">
+      O passo a passo de como identificamos um problema real,<br>
+      desenhamos a solução e estruturamos o negócio.
+    </p>
+
+    <div class="cover-steps">
+      <span class="cover-step">01 · Identificar o Problema</span>
+      <span class="cover-step">02 · Conhecer a Persona</span>
+      <span class="cover-step">03 · Desenhar a Solução</span>
+      <span class="cover-step">04 · Modelar o Negócio</span>
+      <span class="cover-step">05 · Analisar o Mercado</span>
+      <span class="cover-step">06 · Escalar</span>
+    </div>
+  </div>
+
+  <div class="cover-bottom">
+    <div class="cover-logo-big">Obra<span>Vision</span> AI</div>
+    <div class="cover-tag">Tutorial de Startup · Construção Civil + IA</div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     SUMÁRIO
+════════════════════════════════════════════ -->
+<div class="page toc-pg" id="sumario">
+  <div class="toc-head">
+    <div class="eyebrow eyebrow-wh" style="margin-bottom:10px">NAVEGAÇÃO</div>
+    <div style="font-family:'Playfair Display',serif;font-size:38px;font-weight:900;color:#fff;line-height:1.1">Sumário</div>
+  </div>
+  <div class="toc-body">
+
+    <a class="toc-row" href="#passo0">
+      <div class="toc-left">
+        <div class="toc-n">00</div>
+        <div><div class="toc-name">Visão Geral</div><div class="toc-sub">O fluxo completo de construção da startup</div></div>
+      </div>
+      <div class="toc-pg-n">Pág. 3</div>
+    </a>
+
+    <a class="toc-row" href="#passo1">
+      <div class="toc-left">
+        <div class="toc-n">01</div>
+        <div><div class="toc-name">Identificar o Problema</div><div class="toc-sub">Pesquisa de mercado e dores do setor</div></div>
+      </div>
+      <div class="toc-pg-n">Pág. 4</div>
+    </a>
+
+    <a class="toc-row" href="#passo2">
+      <div class="toc-left">
+        <div class="toc-n">02</div>
+        <div><div class="toc-name">Conhecer a Persona</div><div class="toc-sub">Quem é Julia e o que ela precisa</div></div>
+      </div>
+      <div class="toc-pg-n">Pág. 5</div>
+    </a>
+
+    <a class="toc-row" href="#passo3">
+      <div class="toc-left">
+        <div class="toc-n">03</div>
+        <div><div class="toc-name">Desenhar a Solução</div><div class="toc-sub">Funcionalidades e proposta de valor</div></div>
+      </div>
+      <div class="toc-pg-n">Pág. 6</div>
+    </a>
+
+    <a class="toc-row" href="#passo4">
+      <div class="toc-left">
+        <div class="toc-n">04</div>
+        <div><div class="toc-name">Modelar o Negócio</div><div class="toc-sub">Receita, canais e estratégia de marketing</div></div>
+      </div>
+      <div class="toc-pg-n">Pág. 7</div>
+    </a>
+
+    <a class="toc-row" href="#passo5">
+      <div class="toc-left">
+        <div class="toc-n">05</div>
+        <div><div class="toc-name">Analisar o Mercado</div><div class="toc-sub">SWOT, PESTEL e 5 Forças de Porter</div></div>
+      </div>
+      <div class="toc-pg-n">Pág. 8–9</div>
+    </a>
+
+    <a class="toc-row" href="#passo6">
+      <div class="toc-left">
+        <div class="toc-n">06</div>
+        <div><div class="toc-name">Planejar a Execução</div><div class="toc-sub">Roadmap de desenvolvimento e equipe</div></div>
+      </div>
+      <div class="toc-pg-n">Pág. 10</div>
+    </a>
+
+    <a class="toc-row" href="#cta">
+      <div class="toc-left">
+        <div class="toc-n">→</div>
+        <div><div class="toc-name">Próximos Passos</div><div class="toc-sub">Entre em contato conosco</div></div>
+      </div>
+      <div class="toc-pg-n">Pág. 11</div>
+    </a>
+
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     PÁG 3 — VISÃO GERAL (PASSO 0)
+════════════════════════════════════════════ -->
+<div class="page" id="passo0">
+  <div class="inner">
+    <div class="ph"><div class="logo">Obra<span>Vision</span> AI</div><div class="pnum">00 · VISÃO GERAL</div></div>
+
+    <div class="step-badge"><span class="num">0</span> PONTO DE PARTIDA</div>
+    <h2>O fluxo de construção<br>da startup em 6 etapas</h2>
+
+    <!-- BIG VISUAL FLOW -->
+    <div style="background:var(--dk);border-radius:16px;padding:30px 20px;margin:10px 0 20px">
+      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:start">
+        <!-- step items -->
+        <div style="text-align:center">
+          <div style="font-size:32px;margin-bottom:8px">🔍</div>
+          <div style="background:var(--or);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:13px;font-weight:900;color:#fff;margin:0 auto 8px">1</div>
+          <div style="font-size:11px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.5px">Problema</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.45);margin-top:3px;line-height:1.3">Pesquisa & dores do mercado</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:32px;margin-bottom:8px">👤</div>
+          <div style="background:var(--or);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:13px;font-weight:900;color:#fff;margin:0 auto 8px">2</div>
+          <div style="font-size:11px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.5px">Persona</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.45);margin-top:3px;line-height:1.3">Quem tem o problema</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:32px;margin-bottom:8px">💡</div>
+          <div style="background:var(--or);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:13px;font-weight:900;color:#fff;margin:0 auto 8px">3</div>
+          <div style="font-size:11px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.5px">Solução</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.45);margin-top:3px;line-height:1.3">Funcionalidades com IA</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:32px;margin-bottom:8px">💼</div>
+          <div style="background:var(--or);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:13px;font-weight:900;color:#fff;margin:0 auto 8px">4</div>
+          <div style="font-size:11px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.5px">Negócio</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.45);margin-top:3px;line-height:1.3">Modelo de receita</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:32px;margin-bottom:8px">📊</div>
+          <div style="background:var(--or);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:13px;font-weight:900;color:#fff;margin:0 auto 8px">5</div>
+          <div style="font-size:11px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.5px">Mercado</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.45);margin-top:3px;line-height:1.3">SWOT, PESTEL, Porter</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:32px;margin-bottom:8px">🚀</div>
+          <div style="background:var(--or);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:13px;font-weight:900;color:#fff;margin:0 auto 8px">6</div>
+          <div style="font-size:11px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.5px">Execução</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.45);margin-top:3px;line-height:1.3">Roadmap & equipe</div>
+        </div>
+      </div>
+      <!-- arrow line -->
+      <div style="display:flex;align-items:center;justify-content:center;gap:4px;margin-top:16px;padding:0 20px">
+        <div style="flex:1;height:2px;background:linear-gradient(to right,var(--or),rgba(232,96,28,.3))"></div>
+        <div style="font-size:18px;color:var(--or)">▶</div>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat"><span class="stat-n">20%</span><span class="stat-l">Redução de desperdício estimada</span></div>
+      <div class="stat"><span class="stat-n">5</span><span class="stat-l">Funcionalidades core</span></div>
+      <div class="stat"><span class="stat-n">3</span><span class="stat-l">Fontes de receita</span></div>
+      <div class="stat"><span class="stat-n">IA</span><span class="stat-l">Motor principal da solução</span></div>
+    </div>
+
+    <div class="pf"><div class="pf-txt">© 2025 <strong>ObraVision AI</strong></div><div class="pnum">03</div></div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     PÁG 4 — PASSO 1: PROBLEMA
+════════════════════════════════════════════ -->
+<div class="page" id="passo1">
+  <div class="inner">
+    <div class="ph"><div class="logo">Obra<span>Vision</span> AI</div><div class="pnum">01 · PROBLEMA</div></div>
+
+    <div class="step-badge"><span class="num">1</span> PASSO 1 — IDENTIFICAR O PROBLEMA</div>
+    <h2>O que quebramos no setor</h2>
+
+    <div class="vs-wrap">
+      <div class="vs-col vs-before">
+        <div class="vs-label">😰 ANTES — Status Quo</div>
+        <ul class="vs-list">
+          <li>Gestão por WhatsApp + Excel</li>
+          <li>Materiais calculados "no olho"</li>
+          <li>Fornecedores sem verificação</li>
+          <li>Sem visão do resultado final</li>
+          <li>Orçamentos estourados</li>
+          <li>Prazos descumpridos</li>
+        </ul>
+      </div>
+      <div class="vs-mid">VS</div>
+      <div class="vs-col vs-after">
+        <div class="vs-label">✅ DEPOIS — Obra Vision AI</div>
+        <ul class="vs-list">
+          <li>Painel único centralizado</li>
+          <li>IA calcula materiais com precisão</li>
+          <li>Profissionais verificados e avaliados</li>
+          <li>Simulação visual antes da execução</li>
+          <li>Orçamentos previsíveis</li>
+          <li>Cronogramas realistas</li>
+        </ul>
+      </div>
+    </div>
+
+    <p style="font-size:12.5px;color:var(--gr);margin:0 0 14px;text-align:center">
+      ↓ &nbsp; As 6 maiores dores que identificamos na pesquisa de mercado
+    </p>
+
+    <div class="prob-grid">
+      <div class="prob-card"><span class="prob-emoji">💸</span><div class="prob-title">Desperdício de materiais</div><p class="prob-txt">Compras em excesso e devoluções caras por falta de cálculo preciso</p></div>
+      <div class="prob-card"><span class="prob-emoji">⏱️</span><div class="prob-title">Prazos descumpridos</div><p class="prob-txt">Fornecedores ausentes, tarefas perdidas em mensagens dispersas</p></div>
+      <div class="prob-card"><span class="prob-emoji">📊</span><div class="prob-title">Orçamentos estourados</div><p class="prob-txt">Sem previsibilidade financeira e controle de custos em tempo real</p></div>
+      <div class="prob-card"><span class="prob-emoji">👁️</span><div class="prob-title">Sem visão do resultado</div><p class="prob-txt">Expectativas não alinhadas geram retrabalho e insatisfação</p></div>
+    </div>
+
+    <div class="pf"><div class="pf-txt">© 2025 <strong>ObraVision AI</strong></div><div class="pnum">04</div></div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     PÁG 5 — PASSO 2: PERSONA
+════════════════════════════════════════════ -->
+<div class="page" id="passo2">
+  <div class="inner">
+    <div class="ph"><div class="logo">Obra<span>Vision</span> AI</div><div class="pnum">02 · PERSONA</div></div>
+
+    <div class="step-badge"><span class="num">2</span> PASSO 2 — CONHECER A PERSONA</div>
+    <h2>Quem tem o problema?</h2>
+
+    <div class="persona-box">
+      <div class="persona-avatar">J</div>
+      <div>
+        <div class="persona-name">Julia</div>
+        <div class="persona-tag">Gestora de obras informal · 30 anos</div>
+        <div class="persona-kv"><strong>Contexto:</strong> Gerencia a reforma do próprio apê e pequenos projetos para familiares e clientes informais enquanto trabalha em tempo integral.</div>
+        <div class="persona-kv"><strong>Ferramentas atuais:</strong> WhatsApp · Google Sheets · Caderno · Facebook para contratar profissionais</div>
+        <div class="persona-kv"><strong>Gatilho:</strong> Uma renovação explodiu em custos — fornecedor entregou material errado, outro faltou e o prazo foi adiado. Ponto de ruptura.</div>
+      </div>
+    </div>
+
+    <div class="pain-gain">
+      <div class="pain">
+        <div class="pg-label">😣 Dores</div>
+        <ul class="pg-list">
+          <li>Desperdício de dinheiro por compras em excesso</li>
+          <li>Perda de tempo alinhando agendas por mensagens</li>
+          <li>Medo de exceder o orçamento</li>
+          <li>Stress constante que afeta a vida pessoal</li>
+          <li>Vergonha quando explica atrasos a clientes</li>
+        </ul>
+      </div>
+      <div class="gain">
+        <div class="pg-label">🎯 O que ela quer</div>
+        <ul class="pg-list">
+          <li>Reduzir desperdício de materiais em 20%+</li>
+          <li>Cortar tarefas administrativas pela metade</li>
+          <li>Orçamentos mais previsíveis</li>
+          <li>Melhor reputação e mais indicações</li>
+          <li>Escalar como renda secundária</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="hl"><p>💬 <em>"Quero uma solução que me deixe confiante e profissional, sem me transformar em gestora de obra em tempo integral."</em> — Julia</p></div>
+
+    <div class="pf"><div class="pf-txt">© 2025 <strong>ObraVision AI</strong></div><div class="pnum">05</div></div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     PÁG 6 — PASSO 3: SOLUÇÃO
+════════════════════════════════════════════ -->
+<div class="page" id="passo3">
+  <div class="inner">
+    <div class="ph"><div class="logo">Obra<span>Vision</span> AI</div><div class="pnum">03 · SOLUÇÃO</div></div>
+
+    <div class="step-badge"><span class="num">3</span> PASSO 3 — DESENHAR A SOLUÇÃO</div>
+    <h2>Como resolvemos<br>cada dor da persona</h2>
+
+    <div class="feat-grid">
+      <div class="feat-card">
+        <span class="feat-emoji">🏠</span>
+        <div class="feat-title">Simulação Visual com IA</div>
+        <p class="feat-desc">Prévia realista do "antes e depois" antes da execução. Ajuste de cores, materiais e layout — elimina surpresas e alinha expectativas.</p>
+      </div>
+      <div class="feat-card">
+        <span class="feat-emoji">📐</span>
+        <div class="feat-title">Cálculo Preciso de Materiais</div>
+        <p class="feat-desc">Algoritmos preditivos com base nas dimensões da obra. Redução de desperdício em até <strong>20%</strong> e proteção do orçamento desde o início.</p>
+      </div>
+      <div class="feat-card">
+        <span class="feat-emoji">👷</span>
+        <div class="feat-title">Profissionais Verificados</div>
+        <p class="feat-desc">Rede curada com avaliações reais. Mais segurança na contratação, menos falhas e agilidade na execução de cada etapa.</p>
+      </div>
+      <div class="feat-card">
+        <span class="feat-emoji">📊</span>
+        <div class="feat-title">Painel Visual Único</div>
+        <p class="feat-desc">Conversas, medições, fotos e prazos em um só lugar. Fim do WhatsApp e das planilhas com rastreabilidade total do projeto.</p>
+      </div>
+    </div>
+
+    <!-- Proposta de Valor visual -->
+    <div style="background:var(--dk);border-radius:14px;padding:22px 26px;margin-top:4px">
+      <div style="font-size:10px;font-weight:700;letter-spacing:3px;color:var(--warm);text-transform:uppercase;margin-bottom:10px">PROPOSTA DE VALOR</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+        <div style="text-align:center">
+          <div style="font-size:28px;margin-bottom:6px">👁️</div>
+          <div style="font-size:11.5px;font-weight:700;color:#fff">Veja a obra antes</div>
+          <div style="font-size:10.5px;color:rgba(255,255,255,.4);margin-top:2px">de comprar</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:28px;margin-bottom:6px">📦</div>
+          <div style="font-size:11.5px;font-weight:700;color:#fff">Planeje o material</div>
+          <div style="font-size:10.5px;color:rgba(255,255,255,.4);margin-top:2px">certo e exato</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:28px;margin-bottom:6px">✅</div>
+          <div style="font-size:11.5px;font-weight:700;color:#fff">Contrate quem</div>
+          <div style="font-size:10.5px;color:rgba(255,255,255,.4);margin-top:2px">cumpre o combinado</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pf"><div class="pf-txt">© 2025 <strong>ObraVision AI</strong></div><div class="pnum">06</div></div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     PÁG 7 — PASSO 4: MODELO DE NEGÓCIO
+════════════════════════════════════════════ -->
+<div class="page" id="passo4">
+  <div class="inner">
+    <div class="ph"><div class="logo">Obra<span>Vision</span> AI</div><div class="pnum">04 · NEGÓCIO</div></div>
+
+    <div class="step-badge"><span class="num">4</span> PASSO 4 — MODELAR O NEGÓCIO</div>
+    <h2>Como geramos receita<br>e conquistamos usuários</h2>
+
+    <div class="bm-row">
+      <div class="bm-card">
+        <span class="bm-emoji">📱</span>
+        <div class="bm-title">Assinatura SaaS</div>
+        <p class="bm-desc">Cobrança mensal pelo acesso à plataforma. Receita recorrente e previsível.</p>
+      </div>
+      <div class="bm-card">
+        <span class="bm-emoji">🤝</span>
+        <div class="bm-title">Comissões</div>
+        <p class="bm-desc">% sobre vendas geradas via parceiros fornecedores integrados à plataforma.</p>
+      </div>
+      <div class="bm-card">
+        <span class="bm-emoji">⭐</span>
+        <div class="bm-title">Planos Premium</div>
+        <p class="bm-desc">Recursos avançados, suporte prioritário e integrações especializadas.</p>
+      </div>
+    </div>
+
+    <div class="div"><div class="div-line"></div><div class="div-dot">📣</div><div class="div-line"></div></div>
+
+    <p style="font-size:12px;color:var(--gr);text-align:center;margin-bottom:14px;font-weight:600;letter-spacing:1px;text-transform:uppercase">ESTRATÉGIA DE AQUISIÇÃO DE USUÁRIOS</p>
+
+    <!-- Canais visuais -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+      <div style="border:1.5px solid var(--or);border-radius:12px;padding:18px 14px;text-align:center">
+        <div style="font-size:26px;margin-bottom:8px">🎬</div>
+        <div style="font-size:12px;font-weight:700;color:var(--dk);margin-bottom:4px">Instagram Reels</div>
+        <div style="font-size:11px;color:var(--gr);line-height:1.4">"Antes e depois" virais + demos de IA em 15–45s</div>
+        <div style="margin-top:8px;background:var(--or);color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:100px;display:inline-block">ALGORÍTMICO</div>
+      </div>
+      <div style="border:1.5px solid #6FCF97;border-radius:12px;padding:18px 14px;text-align:center">
+        <div style="font-size:26px;margin-bottom:8px">🔍</div>
+        <div style="font-size:12px;font-weight:700;color:var(--dk);margin-bottom:4px">SEO + Blog</div>
+        <div style="font-size:11px;color:var(--gr);line-height:1.4">Guias práticos de cálculo de materiais por tipo de obra</div>
+        <div style="margin-top:8px;background:#1A7A4A;color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:100px;display:inline-block">LONGO PRAZO</div>
+      </div>
+      <div style="border:1.5px solid #90CAF9;border-radius:12px;padding:18px 14px;text-align:center">
+        <div style="font-size:26px;margin-bottom:8px">📲</div>
+        <div style="font-size:12px;font-weight:700;color:var(--dk);margin-bottom:4px">Meta Ads</div>
+        <div style="font-size:11px;color:var(--gr);line-height:1.4">Segmentação por interesse em reformas + trial guiado</div>
+        <div style="margin-top:8px;background:#1565C0;color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:100px;display:inline-block">RESULTADO IMEDIATO</div>
+      </div>
+    </div>
+
+    <div class="pf"><div class="pf-txt">© 2025 <strong>ObraVision AI</strong></div><div class="pnum">07</div></div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     PÁG 8 — PASSO 5: SWOT
+════════════════════════════════════════════ -->
+<div class="page" id="passo5">
+  <div class="inner">
+    <div class="ph"><div class="logo">Obra<span>Vision</span> AI</div><div class="pnum">05 · MERCADO (1/2)</div></div>
+
+    <div class="step-badge"><span class="num">5</span> PASSO 5 — ANALISAR O MERCADO</div>
+    <h2>Análise SWOT</h2>
+
+    <div class="swot">
+      <div class="sw-cell sw-s">
+        <div class="sw-badge">Strengths</div>
+        <div class="sw-title">💪 Forças</div>
+        <ul class="sw-list">
+          <li>IA para simulação visual de reformas</li>
+          <li>Redução de 20% no desperdício</li>
+          <li>Plataforma integrada: cliente, profissional e fornecedor</li>
+          <li>Alinhamento com digitalização do setor</li>
+          <li>Escalável via aplicativo móvel</li>
+        </ul>
+      </div>
+      <div class="sw-cell sw-w">
+        <div class="sw-badge">Weaknesses</div>
+        <div class="sw-title">⚠️ Fraquezas</div>
+        <ul class="sw-list">
+          <li>Alto custo de desenvolvimento em IA</li>
+          <li>Dependência de dados para treinar os modelos</li>
+          <li>Curva de aprendizado dos usuários</li>
+          <li>Necessidade de atualização tecnológica constante</li>
+          <li>Resistência de profissionais à nova tecnologia</li>
+        </ul>
+      </div>
+      <div class="sw-cell sw-o">
+        <div class="sw-badge">Opportunities</div>
+        <div class="sw-title">🚀 Oportunidades</div>
+        <ul class="sw-list">
+          <li>Crescimento da construção sustentável</li>
+          <li>Digitalização acelerada do setor</li>
+          <li>Parcerias com fornecedores e lojas</li>
+          <li>Expansão para mercados emergentes</li>
+          <li>Integração de realidade aumentada</li>
+        </ul>
+      </div>
+      <div class="sw-cell sw-t">
+        <div class="sw-badge">Threats</div>
+        <div class="sw-title">🛡️ Ameaças</div>
+        <ul class="sw-list">
+          <li>Alta concorrência de apps existentes</li>
+          <li>Resistência cultural do setor</li>
+          <li>Alto poder de escolha dos clientes</li>
+          <li>Instabilidade econômica</li>
+          <li>Mudanças regulatórias</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="pf"><div class="pf-txt">© 2025 <strong>ObraVision AI</strong></div><div class="pnum">08</div></div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     PÁG 9 — PESTEL + PORTER
+════════════════════════════════════════════ -->
+<div class="page">
+  <div class="inner">
+    <div class="ph"><div class="logo">Obra<span>Vision</span> AI</div><div class="pnum">05 · MERCADO (2/2)</div></div>
+
+    <h3 style="margin-bottom:4px">Análise PESTEL</h3>
+    <p style="font-size:12px;color:var(--gr);margin-bottom:0">Contexto macro que afeta o Obra Vision AI</p>
+
+    <div class="pestel">
+      <div class="pe-card"><div class="pe-letter">P</div><div class="pe-name">Político</div><ul class="pe-list"><li>Estabilidade facilita investimentos em tech</li><li>Incentivos para soluções sustentáveis</li></ul></div>
+      <div class="pe-card"><div class="pe-letter">E</div><div class="pe-name">Econômico</div><ul class="pe-list"><li>Crescimento impulsiona reformas</li><li>Aumento de custos incentiva cálculo preciso</li></ul></div>
+      <div class="pe-card"><div class="pe-letter">S</div><div class="pe-name">Social</div><ul class="pe-list"><li>Demanda por transparência e controle</li><li>Valorização de profissionais qualificados</li></ul></div>
+      <div class="pe-card"><div class="pe-letter">T</div><div class="pe-name">Tecnológico</div><ul class="pe-list"><li>Avanços em IA e realidade aumentada</li><li>Crescimento do uso de smartphones</li></ul></div>
+      <div class="pe-card"><div class="pe-letter">E</div><div class="pe-name">Ambiental</div><ul class="pe-list"><li>Construção sustentável em alta</li><li>Economia circular como diferencial</li></ul></div>
+      <div class="pe-card"><div class="pe-letter">L</div><div class="pe-name">Legal</div><ul class="pe-list"><li>LGPD — proteção de dados dos usuários</li><li>Licenças e certificações do setor</li></ul></div>
+    </div>
+
+    <div class="div"><div class="div-line"></div><div class="div-dot">⚡</div><div class="div-line"></div></div>
+
+    <h3 style="margin-bottom:4px">5 Forças de Porter</h3>
+    <p style="font-size:12px;color:var(--gr);margin-bottom:0">Nível de intensidade competitiva em cada dimensão</p>
+
+    <div class="porter">
+      <div class="po-card po-mid">
+        <div class="po-level">MÉDIO</div>
+        <div class="po-title">Ameaça de Novos Entrantes</div>
+      </div>
+      <div class="po-card po-low">
+        <div class="po-level">BAIXO</div>
+        <div class="po-title">Poder dos Fornecedores</div>
+      </div>
+      <div class="po-card po-hi">
+        <div class="po-level">ALTO</div>
+        <div class="po-title">Poder dos Compradores</div>
+      </div>
+      <div class="po-card po-hi">
+        <div class="po-level">ALTO</div>
+        <div class="po-title">Ameaça de Substitutos</div>
+      </div>
+      <div class="po-card po-mid">
+        <div class="po-level">MÉDIO</div>
+        <div class="po-title">Rivalidade do Setor</div>
+      </div>
+    </div>
+
+    <div class="pf"><div class="pf-txt">© 2025 <strong>ObraVision AI</strong></div><div class="pnum">09</div></div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     PÁG 10 — PASSO 6: ROADMAP + EQUIPE
+════════════════════════════════════════════ -->
+<div class="page" id="passo6">
+  <div class="inner">
+    <div class="ph"><div class="logo">Obra<span>Vision</span> AI</div><div class="pnum">06 · EXECUÇÃO</div></div>
+
+    <div class="step-badge"><span class="num">6</span> PASSO 6 — PLANEJAR A EXECUÇÃO</div>
+    <h2>Roadmap de desenvolvimento</h2>
+
+    <!-- Roadmap visual grande -->
+    <div style="background:var(--dk);border-radius:16px;padding:28px;margin:8px 0 22px">
+      <div class="roadmap">
+        <div class="rm-step">
+          <div class="rm-circle">1</div>
+          <div style="background:rgba(255,255,255,.07);border-radius:10px;padding:14px;text-align:center">
+            <div style="font-size:26px;margin-bottom:6px">⚙️</div>
+            <div class="rm-title" style="color:#fff;font-size:12px">MVP</div>
+            <div class="rm-sub" style="color:rgba(255,255,255,.4)">Simulação e Cálculo com IA</div>
+          </div>
+        </div>
+        <div class="rm-step">
+          <div class="rm-circle">2</div>
+          <div style="background:rgba(255,255,255,.07);border-radius:10px;padding:14px;text-align:center">
+            <div style="font-size:26px;margin-bottom:6px">👷</div>
+            <div class="rm-title" style="color:#fff;font-size:12px">Profissionais</div>
+            <div class="rm-sub" style="color:rgba(255,255,255,.4)">Rede verificada e curada</div>
+          </div>
+        </div>
+        <div class="rm-step">
+          <div class="rm-circle">3</div>
+          <div style="background:rgba(255,255,255,.07);border-radius:10px;padding:14px;text-align:center">
+            <div style="font-size:26px;margin-bottom:6px">🛒</div>
+            <div class="rm-title" style="color:#fff;font-size:12px">Marketplace</div>
+            <div class="rm-sub" style="color:rgba(255,255,255,.4)">Parcerias e fornecedores</div>
+          </div>
+        </div>
+        <div class="rm-step">
+          <div class="rm-circle">4</div>
+          <div style="background:rgba(255,255,255,.07);border-radius:10px;padding:14px;text-align:center">
+            <div style="font-size:26px;margin-bottom:6px">🌎</div>
+            <div class="rm-title" style="color:#fff;font-size:12px">Expansão</div>
+            <div class="rm-sub" style="color:rgba(255,255,255,.4)">RA e novos mercados</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-bottom:14px">A equipe por trás do projeto</h3>
+
+    <div class="team">
+      <div class="tm-card">
+        <div class="tm-av" style="background:var(--or)">G</div>
+        <div class="tm-name">Gustavo Marques de Oliveira</div>
+        <div class="tm-ra">RA: 763767</div>
+      </div>
+      <div class="tm-card">
+        <div class="tm-av" style="background:var(--sl)">L</div>
+        <div class="tm-name">Luan Rezende Silva</div>
+        <div class="tm-ra">RA: 763233</div>
+      </div>
+      <div class="tm-card">
+        <div class="tm-av" style="background:var(--dk)">J</div>
+        <div class="tm-name">João Pedro S. Camargo</div>
+        <div class="tm-ra">RA: 763778</div>
+      </div>
+      <div class="tm-card">
+        <div class="tm-av" style="background:#7B4F2E">T</div>
+        <div class="tm-name">Tiago Oller de Oliveira</div>
+        <div class="tm-ra">RA: 763761</div>
+      </div>
+      <div class="tm-card">
+        <div class="tm-av" style="background:#3D5A6E">T</div>
+        <div class="tm-name">Thiago Borges Pedro</div>
+        <div class="tm-ra">RA: 764704</div>
+      </div>
+    </div>
+
+    <div class="pf"><div class="pf-txt">© 2025 <strong>ObraVision AI</strong></div><div class="pnum">10</div></div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     CTA FINAL
+════════════════════════════════════════════ -->
+<div class="page cta-pg" id="cta">
+  <div class="cta-circ1"></div>
+  <div class="cta-circ2"></div>
+  <div class="cta-eyebrow">PRONTO PARA TRANSFORMAR A GESTÃO DE OBRAS?</div>
+  <h1 class="cta-title" style="color:#fff">Sua obra.<br>Seu controle.<br>Sua visão.</h1>
+  <p class="cta-body">O Obra Vision AI foi construído passo a passo — do problema real à solução com IA. Quer saber mais ou contribuir com o projeto?</p>
+  <a class="cta-btn" href="mailto:contato@obravision.ai">📧 Entre em Contato</a>
+  <div class="cta-meta">
+    obravision.ai &nbsp;·&nbsp; Projeto Acadêmico 2025 &nbsp;·&nbsp; Todos os direitos reservados
+  </div>
+</div>
+
+</body>
+</html>
